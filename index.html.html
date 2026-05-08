@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSA Übungsprüfung – Mathematik</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1a3a5c;
+    --navy-light: #2a5580;
+    --red: #c8102e;
+    --green: #1a6b3c;
+    --green-bg: #eaf5f0;
+    --red-bg: #fdf0f2;
+    --amber: #7a4f00;
+    --amber-bg: #fef8ec;
+    --paper: #faf9f6;
+    --border: #d8d5cc;
+    --muted: #6b6860;
+    --text: #1c1b18;
+    --surface: #f2f0eb;
+    --white: #ffffff;
+    --shadow: 0 2px 8px rgba(26,58,92,0.10);
+    --shadow-lg: 0 6px 24px rgba(26,58,92,0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  .topbar-brand { font-weight: 600; font-size: 16px; letter-spacing: 0.01em; }
+  .topbar-brand span { opacity: 0.6; font-weight: 400; font-size: 13px; margin-left: 10px; }
+  .score-pill {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 5px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .score-num { font-size: 17px; font-weight: 600; color: #7dd3b0; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar-wrap { height: 4px; background: var(--surface); }
+  .progress-bar-fill { height: 4px; background: linear-gradient(90deg, var(--navy-light), #4a9fd4); transition: width 0.4s ease; width: 0%; }
+
+  /* ── MAIN LAYOUT ── */
+  .page { max-width: 820px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* ── EXAM HEADER ── */
+  .exam-header {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+  }
+  .exam-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    gap: 1rem;
+  }
+  .exam-logo { font-size: 22px; font-weight: 600; color: var(--navy); }
+  .exam-logo-sub { font-size: 12px; color: var(--muted); font-weight: 400; display: block; margin-top: 2px; }
+  .exam-badge { background: var(--red); color: #fff; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 3px; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+  .exam-title { font-family: 'Source Serif 4', serif; font-size: 20px; font-weight: 600; color: var(--navy); text-align: center; margin-bottom: 4px; }
+  .exam-subtitle { font-size: 13px; color: var(--muted); text-align: center; font-style: italic; margin-bottom: 1rem; }
+  .nameline { display: flex; gap: 1.5rem; }
+  .nameline-field { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .nameline-field label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .nameline-field input {
+    border: none;
+    border-bottom: 1.5px solid var(--border);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    padding: 4px 0;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .nameline-field input:focus { border-bottom-color: var(--navy); }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 2rem 0 1.25rem;
+  }
+  .section-label-bar {
+    background: var(--navy);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 16px;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
+  }
+  .section-label-hint { font-size: 12px; color: var(--muted); }
+
+  /* ── AUFGABE CARD ── */
+  .aufgabe {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+  .aufgabe:hover { box-shadow: var(--shadow-lg); }
+  .aufgabe-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .aufgabe-title { font-weight: 600; font-size: 14px; color: var(--navy); }
+  .aufgabe-points { font-size: 12px; color: var(--muted); background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 2px 10px; }
+  .aufgabe-body { padding: 1.25rem; }
+
+  /* ── TYPOGRAPHY ── */
+  .text { margin-bottom: 0.75rem; }
+  .formula-block {
+    font-family: 'DM Mono', monospace;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--navy);
+    border-radius: 0 6px 6px 0;
+    padding: 8px 14px;
+    font-size: 14px;
+    margin: 0.5rem 0 0.75rem;
+    display: block;
+  }
+  .infobox {
+    background: #eef4fb;
+    border: 1px solid #b8d0ea;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #1a3a5c;
+    margin: 0.75rem 0;
+    font-style: italic;
+  }
+
+  /* ── SUBPARTS ── */
+  .subpart { margin: 1rem 0 0.5rem; }
+  .subpart-label { font-weight: 600; color: var(--navy); margin-bottom: 0.35rem; font-size: 14px; }
+
+  /* ── INPUT TYPES ── */
+  .answer-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    background: var(--paper);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    resize: vertical;
+    min-height: 48px;
+  }
+  .answer-input:focus { border-color: var(--navy); background: #fff; }
+  .answer-input.correct { border-color: var(--green); background: var(--green-bg); }
+  .answer-input.wrong { border-color: var(--red); background: var(--red-bg); }
+
+  .answer-textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    background: var(--paper);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    resize: vertical;
+    min-height: 80px;
+    line-height: 1.6;
+  }
+  .answer-textarea:focus { border-color: var(--navy); background: #fff; }
+
+  /* ── MULTIPLE CHOICE ── */
+  .mc-grid { display: flex; flex-direction: column; gap: 6px; margin: 0.5rem 0; }
+  .mc-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    font-size: 14px;
+  }
+  .mc-option:hover { background: var(--surface); border-color: var(--navy-light); }
+  .mc-option input[type="radio"], .mc-option input[type="checkbox"] { display: none; }
+  .mc-box {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    font-size: 13px;
+    color: transparent;
+  }
+  .mc-option.selected .mc-box { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .mc-option.correct-ans { background: var(--green-bg); border-color: var(--green); }
+  .mc-option.wrong-ans { background: var(--red-bg); border-color: var(--red); }
+  .mc-option.correct-ans .mc-box { background: var(--green); border-color: var(--green); color: #fff; }
+  .mc-option.wrong-ans .mc-box { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* ── TABLE KREUZE ── */
+  .kreuz-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0.5rem 0; }
+  .kreuz-table th { background: var(--surface); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); border: 1px solid var(--border); padding: 7px 10px; text-align: center; }
+  .kreuz-table td { border: 1px solid var(--border); padding: 8px 10px; }
+  .kreuz-table td:first-child { text-align: left; }
+  .kreuz-table td:not(:first-child) { text-align: center; }
+  .kreuz-btn {
+    width: 28px; height: 28px;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    color: transparent;
+  }
+  .kreuz-btn.selected { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .kreuz-btn.correct { background: var(--green); border-color: var(--green); color: #fff; }
+  .kreuz-btn.wrong { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* ── ACTION BUTTONS ── */
+  .btn-row { display: flex; gap: 8px; margin-top: 1rem; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-check { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn-check:hover { background: var(--navy-light); }
+  .btn-solution { background: #fff; color: var(--navy); border-color: var(--navy); }
+  .btn-solution:hover { background: var(--surface); }
+  .btn-reset { background: #fff; color: var(--muted); border-color: var(--border); }
+  .btn-reset:hover { background: var(--surface); }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    display: none;
+    margin-top: 0.75rem;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+    animation: fadeIn 0.2s ease;
+  }
+  .feedback.correct { background: var(--green-bg); border: 1px solid #9dd6bc; color: #0d4a28; }
+  .feedback.wrong { background: var(--red-bg); border: 1px solid #f5b8c2; color: #7a0e1e; }
+  .feedback.partial { background: var(--amber-bg); border: 1px solid #f0d48a; color: var(--amber); }
+  .feedback.show { display: block; }
+
+  /* ── SOLUTION BOX ── */
+  .solution-box {
+    display: none;
+    background: #f0f7ff;
+    border: 1px solid #b8d4f0;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-top: 0.75rem;
+    font-size: 13.5px;
+    line-height: 1.7;
+    animation: fadeIn 0.25s ease;
+  }
+  .solution-box.show { display: block; }
+  .solution-box strong { color: var(--navy); display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .solution-steps { font-family: 'DM Mono', monospace; font-size: 13px; background: rgba(255,255,255,0.7); border-radius: 4px; padding: 8px 12px; margin-top: 6px; white-space: pre-line; }
+
+  /* ── COORDINATE SYSTEM ── */
+  .coord-wrap { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin: 0.5rem 0; background: #fff; display: inline-block; }
+
+  /* ── TOTALS ── */
+  .results-card {
+    background: var(--navy);
+    color: #fff;
+    border-radius: 10px;
+    padding: 1.5rem 2rem;
+    margin-top: 2rem;
+    display: none;
+  }
+  .results-card.show { display: block; }
+  .results-title { font-size: 18px; font-weight: 600; margin-bottom: 1rem; }
+  .results-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+  .results-stat { background: rgba(255,255,255,0.12); border-radius: 8px; padding: 12px; text-align: center; }
+  .results-stat-num { font-size: 28px; font-weight: 600; color: #7dd3b0; }
+  .results-stat-label { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+  .results-note { font-size: 13px; opacity: 0.75; line-height: 1.5; }
+
+  /* ── FINAL CTA ── */
+  .final-btn-row { display: flex; justify-content: center; gap: 12px; margin-top: 2rem; flex-wrap: wrap; }
+  .btn-large { padding: 12px 28px; font-size: 15px; border-radius: 8px; }
+  .btn-evaluate { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-evaluate:hover { background: #155e32; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* math display */
+  .math { font-style: italic; }
+  sup { font-size: 0.72em; vertical-align: super; }
+  sub { font-size: 0.72em; vertical-align: sub; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font-size: 0.9em; line-height: 1.1; margin: 0 2px; }
+  .frac .num { border-bottom: 1px solid currentColor; padding: 0 2px; }
+  .frac .den { padding: 0 2px; }
+
+  @media (max-width: 600px) {
+    .page { padding: 1rem 1rem 3rem; }
+    .nameline { flex-direction: column; }
+    .results-grid { grid-template-columns: 1fr 1fr; }
+    .exam-header-top { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">prüfungen.10 <span>MSA Übungsprüfung – Mathematik</span></div>
+  <div class="score-pill">Punkte: <span class="score-num" id="live-score">–</span></div>
+</div>
+<div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
+
+<div class="page">
+
+  <!-- EXAM HEADER -->
+  <div class="exam-header">
+    <div class="exam-header-top">
+      <div>
+        <div class="exam-logo">prüfungen.10 <span class="exam-logo-sub">M MSA HT A – Übung</span></div>
+      </div>
+      <div class="exam-badge">Übungsprüfung</div>
+    </div>
+    <div class="exam-title">Zentrale Prüfungen – Mathematik (Übung)</div>
+    <div class="exam-subtitle">Anforderungen für den Mittleren Schulabschluss (MSA)</div>
+    <div class="nameline">
+      <div class="nameline-field"><label>Name</label><input type="text" placeholder="Dein Name"></div>
+      <div class="nameline-field" style="max-width:160px"><label>Klasse</label><input type="text" placeholder="z. B. 10a"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════ TEIL 1 ══════════════════════ -->
+  <div class="section-label">
+    <div class="section-label-bar">Prüfungsteil 1 – Ohne Hilfsmittel</div>
+    <div class="section-label-hint">Kein Taschenrechner erlaubt</div>
+  </div>
+
+  <!-- A1 -->
+  <div class="aufgabe" id="a1">
+    <div class="aufgabe-header">
+      <div class="aufgabe-title">Aufgabe 1 – Zahlen ordnen</div>
+      <div class="aufgabe-points">4 Punkte</div>
+    </div>
+    <div class="aufgabe-body">
+      <p class="text">Ordne die folgenden Zahlen der Größe nach. Beginne mit der kleinsten Zahl.</p>
+      <div class="formula-block">−0,35 &nbsp;&nbsp; 2<sup>−1</sup> &nbsp;&nbsp; <span class="frac"><span class="num">3</span><span class="den">8</span></span> &nbsp;&nbsp; −<span class="frac"><span class="num">2</span><span class="den">5</span></span> &nbsp;&nbsp; 10<sup>−1</sup></div>
+      <div class="subpart">
+        <div class="subpart-label">Deine Antwort (von klein nach groß, durch Kommas getrennt):</div>
+        <input class="answer-input" id="a1-ans" type="text" placeholder="z. B. −0,35 ; −2/5 ; 0,1 ; …">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-check" onclick="checkA1()">✓ Prüfen</button>
+        <button class="btn btn-solution" onclick="toggleSolution('a1-sol')">Lösung anzeigen</button>
+        <button class="btn btn-reset" onclick="resetField('a1-ans','a1-fb','a1-sol')">↺ Zurücksetzen</button>
+      </div>
+      <div class="feedback" id="a1-fb"></div>
+      <div class="solution-box" id="a1-sol">
+        <strong>Musterlösung</strong>
+        Alle Zahlen in Dezimaldarstellung umrechnen:<br>
+        2<sup>−1</sup> = 0,5 &nbsp;|&nbsp; 3/8 = 0,375 &nbsp;|&nbsp; −2/5 = −0,4 &nbsp;|&nbsp; 10<sup>−1</sup> = 0,1
+        <div class="solution-steps">Reihenfolge (klein → groß):
+−0,4  &lt;  −0,35  &lt;  0,1  &lt;  0,375  &lt;  0,5
+
+Also: −2/5 &lt; −0,35 &lt; 10⁻¹ &lt; 3/8 &lt; 2⁻¹</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A2 -->
+  <div class="aufgabe" id="a2">
+    <div class="aufgabe-header">
+      <div class="aufgabe-title">Aufgabe 2 – Aussagen beurteilen</div>
+      <div class="aufgabe-points">3 Punkte</div>
+    </div>
+    <div class="aufgabe-body">
+      <p class="text">Kreuze an, welche Aussagen richtig sind.</p>
+      <table class="kreuz-table">
+        <thead><tr><th style="text-align:left;">Aussage</th><th>richtig</th><th>falsch</th></tr></thead>
+        <tbody>
+          <tr id="a2-r1">
+            <td>3² + 4² = 7²</td>
+            <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a2-r1','r')">✓</button></td>
+            <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a2-r1','f')">✓</button></td>
+          </tr>
+          <tr id="a2-r2">
+            <td>2<sup>3</sup> ist das Doppelte von 2<sup>2</sup></td>
+            <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a2-r2','r')">✓</button></td>
+            <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a2-r2','f')">✓</button></td>
+          </tr>
+          <tr id="a2-r3">
+            <td>√81 = 9</td>
+            <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a2-r3','r')">✓</button></td>
+            <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a2-r3','f')">✓</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="btn-row">
+        <button class="btn btn-check" onclick="checkA2()">✓ Prüfen</button>
+        <button class="btn btn-solution" onclick="toggleSolution('a2-sol')">Lösung anzeigen</button>
+      </div>
+      <div class="feedback" id="a2-fb"></div>
+      <div class="solution-box" id="a2-sol">
+        <strong>Musterlösung</strong>
+        <div class="solution-steps">1) 3² + 4² = 9 + 16 = 25 ≠ 49 = 7²   → FALSCH
+2) 2³ = 8, 2·2² = 8  → 2³ ist das Doppelte von 2²  → RICHTIG
+   (aber: das gilt nur hier wegen 2³ = 2·2² )
+3) √81 = 9, da 9·9 = 81  → RICHTIG</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A3 -->
+  <div class="aufgabe" id="a3">
+    <div class="aufgabe-header">
+      <div class="aufgabe-title">Aufgabe 3 – Lineares Gleichungssystem</div>
+      <div class="aufgabe-points">4 Punkte</div>
+    </div>
+    <div class="aufgabe-body">
+      <p class="text">Löse das lineare Gleichungssystem. Notiere deinen Lösungsweg.</p>
+      <div class="formula-block">(I) &nbsp; 3<i>x</i> + 2<i>y</i> = 16<br>(II) &nbsp; 5<i>x</i> − 2<i>y</i> = 8</div>
+      <div class="subpart">
+        <div class="subpart-label">Lösungsweg (Freitext):</div>
+        <textarea class="answer-textarea" id="a3-work" placeholder="Schreibe deinen Rechenweg hier auf …" rows="4"></textarea>
+      </div>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:0.5rem;">
+        <div style="flex:1; min-width:120px;">
+          <div class="subpart-label" style="font-size:13px;">x =</div>
+          <input class="answer-input" id="a3-x" type="text" placeholder="?">
+        </div>
+        <div style="flex:1; min-width:120px;">
+          <div class="subpart-label" style="font-size:13px;">y =</div>
+          <input class="answer-input" id="a3-y" type="text" placeholder="?">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-check" onclick="checkA3()">✓ Prüfen</button>
+        <button class="btn btn-solution" onclick="toggleSolution('a3-sol')">Lösung anzeigen</button>
+        <button class="btn btn-reset" onclick="resetFields(['a3-x','a3-y'],'a3-fb','a3-sol')">↺ Zurücksetzen</button>
+      </div>
+      <div class="feedback" id="a3-fb"></div>
+      <div class="solution-box" id="a3-sol">
+        <strong>Musterlösung – Additionsverfahren</strong>
+        <div class="solution-steps">(I)  3x + 2y = 16
+(II) 5x − 2y = 8
+──────────────── (I) + (II):
+     8x      = 24
+      x      = 3
+
+Einsetzen in (I): 3·3 + 2y = 16
+                      9 + 2y = 16
+                          2y = 7
+                           y = 3,5
+
+Lösung: x = 3,  y = 3,5
+
+Probe in (II): 5·3 − 2·3,5 = 15 − 7 = 8 ✓</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A4 -->
+  <div class="aufgabe" id="a4">
+    <div class="aufgabe-header">
+      <div class="aufgabe-title">Aufgabe 4 – Lineare Funktionen</div>
+      <div class="aufgabe-points">4 Punkte</div>
+    </div>
+    <div class="aufgabe-body">
+      <p class="text">Gegeben ist die Funktion <i>f</i> mit <code class="formula-block">f(x) = −2x + 4</code></p>
+
+      <div class="subpart">
+        <div class="subpart-label">a) Bestätige rechnerisch, dass P(1,5 | 1) auf dem Graphen von f liegt.</div>
+        <textarea class="answer-textarea" id="a4a-ans" placeholder="Rechenweg …" rows="2"></textarea>
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">b) Bestimme den Schnittpunkt von f(x) = −2x + 4 und g(x) = x − 2 rechnerisch.</div>
+        <textarea class="answer-textarea" id="a4b-work" placeholder="Rechenweg …" rows="3"></textarea>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:0.5rem;">
+          <div style="flex:1; min-width:120px;">
+            <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">Schnittpunkt x =</div>
+            <input class="answer-input" id="a4b-x" type="text" placeholder="?">
+          </div>
+          <div style="flex:1; min-width:120px;">
+            <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">Schnittpunkt y =</div>
+            <input class="answer-input" id="a4b-y" type="text" placeholder="?">
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-check" onclick="checkA4()">✓ Prüfen</button>
+        <button class="btn btn-solution" onclick="toggleSolution('a4-sol')">Lösung anzeigen</button>
+      </div>
+      <div class="feedback" id="a4-fb"></div>
+      <div class="solution-box" id="a4-sol">
+        <strong>Musterlösung</strong>
+        <div class="solution-steps">a) f(1,5) = −2·1,5 + 4 = −3 + 4 = 1  ✓  P liegt auf dem Graphen.
+
+b) Schnittpunkt: f(x) = g(x)
+   −2x + 4 = x − 2
+   −3x = −6
+     x = 2
+
+   y = g(2) = 2 − 2 = 0
+
+Schnittpunkt S(2 | 0)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A5 -->
+  <div class="aufgabe" id="a5">
+    <div class="aufgabe-header">
+      <div class="aufgabe-title">Aufgabe 5 – Binomische Formel</div>
+      <div class="aufgabe-points">2 Punkte</div>
+    </div>
+    <div class="aufgabe-body">
+      <p class="text">Ergänze die Lücken in der binomischen Formel:</p>
+      <div style="font-size:16px; text-align:center; padding:12px; background:var(--surface); border-radius:6px; margin:0.5rem 0;">
+        (3<i>x</i> + <input type="text" id="a5-blank1" style="width:60px;text-align:center;border:none;border-bottom:2px solid var(--navy);background:transparent;font-size:15px;font-family:'DM Mono',monospace;outline:none;">)<sup>2</sup>
+        = 9<i>x</i><sup>2</sup> + <input type="text" id="a5-blank2" style="width:100px;text-align:center;border:none;border-bottom:2px solid var(--navy);background:transparent;font-size:15px;font-family:'DM Mono',monospace;outline:none;"> + 16<i>y</i><sup>2</sup>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-check" onclick="checkA5()">✓ Prüfen</button>
+        <button class="btn btn-solution" onclick="toggleSolution('a5-sol')">Lösung anzeigen</button>
+      </div>
+      <div class="feedback" id="a5-fb"></div>
+      <div class="solution-box" id="a5-sol">
+        <strong>Musterlösung</strong>
+        <div class="solution-steps">(a + b)² = a² + 2ab + b²
+
+Hier: a = 3x, b muss so sein, dass b² = 16y²
+→ b = 4y
+
+(3x + 4y)² = 9x² + 2·3x·4y + 16y²
+           = 9x² + 24xy + 16y²
+
+Lücke 1: 4y
+Lücke 2: 24xy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A6 -->
+  <div class="aufgabe" id="a6">
+    <div class="aufgabe-header">
+      <div class="aufgabe-title">Aufgabe 6 – Zylindervolumen</div>
+      <div class="aufgabe-points">4 Punkte</div>
+    </div>
+    <div class="aufgabe-body">
+      <p class="text">Ein zylindrischer Behälter hat einen Durchmesser von 12 cm und ist 25 cm hoch.</p>
+      <div class="subpart">
+        <div class="subpart-label">a) Berechne das Volumen in cm³ (runde auf ganze Zahlen).</div>
+        <input class="answer-input" id="a6a-ans" type="text" placeholder="V = ___ cm³">
+      </div>
+      <div class="subpart">
+        <div class="subpart-label">b) Luisa behauptet: „Wenn ich den Radius verdopple, vervierfacht sich das Volumen." Hat sie recht? Begründe.</div>
+        <textarea class="answer-textarea" id="a6b-ans" placeholder="Rechnung und Begründung …" rows="3"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-check" onclick="checkA6()">✓ Prüfen</button>
+        <button class="btn btn-solution" onclick="toggleSolution('a6-sol')">Lösung anzeigen</button>
+        <button class="btn btn-reset" onclick="resetField('a6a-ans','a6-fb','a6-sol')">↺ Zurücksetzen</button>
+      </div>
+      <div class="feedback" id="a6-fb"></div>
+      <div class="solution-box" id="a6-sol">
+        <strong>Musterlösung</strong>
+        <div class="solution-steps">a) r = 12 : 2 = 6 cm
+   V = π · r² · h = π · 36 · 25 = 900π ≈ 2 827 cm³
+
+b) Neues Volumen mit r' = 12 cm:
+   V' = π · 12² · 25 = π · 144 · 25 = 3 600π
+
+   Verhältnis: V'/V = 3 600π / 900π = 4
+
+   Luisa hat RECHT: Das Volumen vervierfacht sich.
+   
+   Begründung: V = π·r²·h, wenn r verdoppelt wird:
+   V' = π·(2r)²·h = π·4r²·h = 4V  ✓</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════ TEIL 2 ══════════════════════ -->
+  <div class="section-label">
+    <div class="section-label-bar">Prüfungsteil 2 – Mit Hilfsmitteln</div>
+    <div class="section-label-hint">Taschenrechner und Formelsammlung erlaubt</div>
+  </div>
+
+  <!-- A7 Solaranlage -->
+  <div class="aufgabe" id="a7">
+    <div class="aufgabe-header">
+      <div class="aufgabe-title">Aufgabe 1 – Solaranlage</div>
+      <div class="aufgabe-points">10 Punkte</div>
+    </div>
+    <div class="aufgabe-body">
+      <p class="text">Familie Kern lässt eine Solaranlage auf dem Dach installieren. Das Dach hat eine horizontale Tiefe von 9 m und einen Neigungswinkel von 35°.</p>
+
+      <div class="subpart">
+        <div class="subpart-label">a) Berechne die Länge der Dachschräge (in m, 2 Dezimalstellen).</div>
+        <input class="answer-input" id="a7a-ans" type="text" placeholder="Länge = ___ m">
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">b) Jedes Solarmodul hat eine Fläche von 1,65 m². 30 Module werden installiert. Die Dachfläche beträgt 9 m × 6 m. Berechne den prozentualen Anteil der Module an der Dachfläche. Überprüfe, ob dieser unter 85 % liegt.</div>
+        <textarea class="answer-textarea" id="a7b-ans" placeholder="Rechnung …" rows="3"></textarea>
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">c) Die Anlage erzeugt im ersten Jahr 4 800 kWh. Jedes Jahr sinkt die Leistung um 0,5 %. Berechne die Erzeugung nach 10 Jahren.</div>
+        <div class="infobox">f(x) = 4 800 · 0,995<sup>x</sup></div>
+        <input class="answer-input" id="a7c-ans" type="text" placeholder="≈ ___ kWh">
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">d) Berechne den finanziellen Jahresvorteil im ersten Jahr. Strompreis: 0,32 €/kWh. Eigenverbrauch: 3 500 kWh/Jahr. Einspeisung: 0,08 €/kWh.</div>
+        <textarea class="answer-textarea" id="a7d-ans" placeholder="Rechnung …" rows="3"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-check" onclick="checkA7()">✓ Prüfen</button>
+        <button class="btn btn-solution" onclick="toggleSolution('a7-sol')">Lösung anzeigen</button>
+      </div>
+      <div class="feedback" id="a7-fb"></div>
+      <div class="solution-box" id="a7-sol">
+        <strong>Musterlösung</strong>
+        <div class="solution-steps">a) cos(35°) = Ankathete / Hypotenuse
+   Hypotenuse = 9 / cos(35°) = 9 / 0,8192 ≈ 10,99 m
+
+b) Modulfläche = 30 · 1,65 = 49,5 m²
+   Dachfläche  = 9 · 6 = 54 m²
+   Anteil = 49,5 / 54 · 100 ≈ 91,7 %
+   → Anteil liegt NICHT unter 85 % (nur 28 Module würden passen)
+
+c) f(10) = 4 800 · 0,995¹⁰ = 4 800 · 0,9511 ≈ 4 565 kWh
+
+d) Eigenverbrauch: 3 500 kWh · 0,32 €/kWh =  1 120,00 €
+   Einspeisung:   1 300 kWh · 0,08 €/kWh  =    104,00 €
+   Gesamtvorteil:                              1 224,00 € / Jahr</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A8 Kugeln im Behälter – Geometrie + Wahrscheinlichkeit -->
+  <div class="aufgabe" id="a8">
+    <div class="aufgabe-header">
+      <div class="aufgabe-title">Aufgabe 2 – Kugeln im Behälter</div>
+      <div class="aufgabe-points">11 Punkte</div>
+    </div>
+    <div class="aufgabe-body">
+
+      <p class="text">In einer Kunstgalerie werden farbige Glaskugeln in einem zylindrischen Glasbehälter ausgestellt. Der Behälter hat einen Innendurchmesser von <strong>20 cm</strong> und eine Höhe von <strong>30 cm</strong>. Jede Kugel hat einen Durchmesser von <strong>4 cm</strong>.</p>
+
+      <!-- Geometrie-Skizze -->
+      <div style="display:flex; justify-content:center; margin:1rem 0;">
+        <svg viewBox="0 0 260 200" width="260" height="200" xmlns="http://www.w3.org/2000/svg" style="border:1px solid var(--border); border-radius:8px; background:#fff;">
+          <!-- Behälter -->
+          <rect x="70" y="20" width="120" height="160" rx="4" fill="none" stroke="#1a3a5c" stroke-width="2"/>
+          <!-- Bemaßung Durchmesser -->
+          <line x1="70" y1="12" x2="190" y2="12" stroke="#888" stroke-width="1" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+          <text x="130" y="9" font-size="11" fill="#555" text-anchor="middle">∅ 20 cm</text>
+          <!-- Bemaßung Höhe -->
+          <line x1="200" y1="20" x2="200" y2="180" stroke="#888" stroke-width="1" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+          <text x="218" y="104" font-size="11" fill="#555" text-anchor="middle" transform="rotate(90,218,104)">30 cm</text>
+          <!-- Kugeln – 5×5 Raster, 2 Lagen angedeutet -->
+          <circle cx="90"  cy="160" r="10" fill="#c8102e" fill-opacity="0.75" stroke="#8a0a1e" stroke-width="1"/>
+          <circle cx="110" cy="160" r="10" fill="#1a6b3c" fill-opacity="0.75" stroke="#0d3d22" stroke-width="1"/>
+          <circle cx="130" cy="160" r="10" fill="#1a3a5c" fill-opacity="0.75" stroke="#0d2236" stroke-width="1"/>
+          <circle cx="150" cy="160" r="10" fill="#c8102e" fill-opacity="0.75" stroke="#8a0a1e" stroke-width="1"/>
+          <circle cx="170" cy="160" r="10" fill="#1a6b3c" fill-opacity="0.75" stroke="#0d3d22" stroke-width="1"/>
+          <circle cx="90"  cy="140" r="10" fill="#1a6b3c" fill-opacity="0.75" stroke="#0d3d22" stroke-width="1"/>
+          <circle cx="110" cy="140" r="10" fill="#1a3a5c" fill-opacity="0.75" stroke="#0d2236" stroke-width="1"/>
+          <circle cx="130" cy="140" r="10" fill="#c8102e" fill-opacity="0.75" stroke="#8a0a1e" stroke-width="1"/>
+          <circle cx="150" cy="140" r="10" fill="#1a6b3c" fill-opacity="0.75" stroke="#0d3d22" stroke-width="1"/>
+          <circle cx="170" cy="140" r="10" fill="#1a3a5c" fill-opacity="0.75" stroke="#0d2236" stroke-width="1"/>
+          <!-- Kugel-Bemaßung -->
+          <line x1="88" y1="126" x2="112" y2="126" stroke="#888" stroke-width="1"/>
+          <text x="100" y="122" font-size="10" fill="#555" text-anchor="middle">∅ 4 cm</text>
+          <!-- Pfeile defs -->
+          <defs>
+            <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#888"/>
+            </marker>
+            <marker id="arr2" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto-start-reverse">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#888"/>
+            </marker>
+          </defs>
+          <text x="130" y="60" font-size="12" fill="#aaa" text-anchor="middle">…</text>
+          <text x="130" y="195" font-size="11" fill="#888" text-anchor="middle">Skizze (nicht maßstabsgetreu)</text>
+        </svg>
+      </div>
+
+      <!-- Teil Geometrie -->
+      <p class="text" style="font-weight:600; color:var(--navy); margin-top:0.5rem;">Teil 1 – Geometrie</p>
+
+      <div class="subpart">
+        <div class="subpart-label">a) Berechne das Volumen des Behälters in cm³ (runde auf ganze Zahlen).</div>
+        <input class="answer-input" id="a8a-ans" type="text" placeholder="V_Behälter = ___ cm³">
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">b) Berechne das Volumen einer Kugel in cm³ (runde auf zwei Dezimalstellen).</div>
+        <input class="answer-input" id="a8b-ans" type="text" placeholder="V_Kugel = ___ cm³">
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">c) Pro Lage passen 5 × 5 = 25 Kugeln in den Behälter (Rasteranordnung). Jede Lage ist 4 cm hoch. Berechne, wie viele Lagen und damit wie viele Kugeln insgesamt in den Behälter passen.</div>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:0.5rem;">
+          <div style="flex:1; min-width:120px;">
+            <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">Anzahl Lagen =</div>
+            <input class="answer-input" id="a8c-lagen" type="text" placeholder="___">
+          </div>
+          <div style="flex:1; min-width:120px;">
+            <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">Kugeln gesamt =</div>
+            <input class="answer-input" id="a8c-kugeln" type="text" placeholder="___">
+          </div>
+        </div>
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">d) Lena behauptet: „Die Kugeln füllen mehr als 60 % des Behältervolumens." Hat sie recht? Begründe mit einer Rechnung.</div>
+        <textarea class="answer-textarea" id="a8d-ans" placeholder="Rechnung und Begründung …" rows="3"></textarea>
+      </div>
+
+      <!-- Teil Wahrscheinlichkeit -->
+      <p class="text" style="font-weight:600; color:var(--navy); margin-top:1rem;">Teil 2 – Wahrscheinlichkeit</p>
+      <p class="text">Im Behälter befinden sich <strong>187 Kugeln</strong> in drei Farben: <strong>85 rote</strong>, <strong>62 grüne</strong> und <strong>40 blaue</strong>. Eine Person zieht ohne Hinzusehen nacheinander zwei Kugeln heraus (ohne Zurücklegen).</p>
+
+      <div class="subpart">
+        <div class="subpart-label">e) Begründe, dass die Wahrscheinlichkeit, beim ersten Zug eine rote Kugel zu ziehen, <sup>85</sup>⁄<sub>187</sub> beträgt.</div>
+        <textarea class="answer-textarea" id="a8e-ans" placeholder="Begründung …" rows="2"></textarea>
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">f) Berechne die Wahrscheinlichkeit, dass beide gezogenen Kugeln rot sind (ohne Zurücklegen). Runde auf vier Dezimalstellen.</div>
+        <textarea class="answer-textarea" id="a8f-work" placeholder="Rechenweg …" rows="3"></textarea>
+        <input class="answer-input" id="a8f-ans" type="text" placeholder="P(beide rot) ≈ ___" style="margin-top:6px;">
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">g) Kreuze an, welche Aussagen zutreffen:</div>
+        <table class="kreuz-table">
+          <thead><tr><th style="text-align:left;">Aussage</th><th>richtig</th><th>falsch</th></tr></thead>
+          <tbody>
+            <tr id="a8-r1">
+              <td>Die Wahrscheinlichkeit, beim zweiten Zug eine grüne Kugel zu ziehen, ist immer gleich, egal welche Farbe zuerst gezogen wurde.</td>
+              <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a8-r1','r')">✓</button></td>
+              <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a8-r1','f')">✓</button></td>
+            </tr>
+            <tr id="a8-r2">
+              <td>Rote Kugeln sind am wahrscheinlichsten beim ersten Zug.</td>
+              <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a8-r2','r')">✓</button></td>
+              <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a8-r2','f')">✓</button></td>
+            </tr>
+            <tr id="a8-r3">
+              <td>P(erste Kugel blau) = 40/187 ≈ 21,4 %</td>
+              <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a8-r3','r')">✓</button></td>
+              <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a8-r3','f')">✓</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-check" onclick="checkA8()">✓ Prüfen</button>
+        <button class="btn btn-solution" onclick="toggleSolution('a8-sol')">Lösung anzeigen</button>
+        <button class="btn btn-reset" onclick="resetFields(['a8a-ans','a8b-ans','a8c-lagen','a8c-kugeln','a8f-ans'],'a8-fb','a8-sol')">↺ Zurücksetzen</button>
+      </div>
+      <div class="feedback" id="a8-fb"></div>
+      <div class="solution-box" id="a8-sol">
+        <strong>Musterlösung</strong>
+        <div class="solution-steps">a) Behältervolumen:
+   r = 10 cm, h = 30 cm
+   V = π · r² · h = π · 100 · 30 = 3 000π ≈ 9 425 cm³
+
+b) Kugelvolumen:
+   r_Kugel = 2 cm
+   V_K = (4/3) · π · r³ = (4/3) · π · 8 = (32/3)π ≈ 33,51 cm³
+
+c) Anzahl Lagen = 30 cm ÷ 4 cm = 7 Lagen (7 × 4 = 28 ≤ 30)
+   Kugeln gesamt = 7 × 25 = 175 Kugeln
+
+d) Gesamtvolumen Kugeln = 175 × 33,51 ≈ 5 864 cm³
+   Anteil = 5 864 / 9 425 · 100 ≈ 62,2 %
+   → Lena hat RECHT: 62,2 % > 60 %
+
+e) Insgesamt 187 Kugeln, davon 85 rot.
+   P(rot) = 85/187  → das ist per Definition der Laplace-Wahrscheinlichkeit korrekt.
+
+f) 1. Zug: P(rot) = 85/187
+   2. Zug: P(rot | erste war rot) = 84/186
+   P(beide rot) = 85/187 · 84/186 = 7 140 / 34 782 ≈ 0,2053
+
+g) – Aussage 1: FALSCH – ohne Zurücklegen hängt die 2. Wahrscheinlichkeit
+     vom 1. Ergebnis ab (abhängige Ereignisse).
+   – Aussage 2: RICHTIG – 85 rot > 62 grün > 40 blau.
+   – Aussage 3: RICHTIG – 40/187 ≈ 0,2139 ≈ 21,4 %.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- A9 Parabel -->
+  <div class="aufgabe" id="a9">
+    <div class="aufgabe-header">
+      <div class="aufgabe-title">Aufgabe 3 – Rampe und Parabel</div>
+      <div class="aufgabe-points">10 Punkte</div>
+    </div>
+    <div class="aufgabe-body">
+      <p class="text">Die Seitenansicht einer Rampe wird durch die Funktion beschrieben:</p>
+      <div class="formula-block">f(x) = 0,05 · x²  &nbsp;  (0 ≤ x ≤ 10, x in m, f(x) in m)</div>
+
+      <div class="subpart">
+        <div class="subpart-label">a) Bestätige: Bei x = 10 beträgt die Höhe 5 m.</div>
+        <textarea class="answer-textarea" id="a9a-ans" placeholder="Rechnung …" rows="2"></textarea>
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">b) Berechne die Höhe der Rampe bei x = 6.</div>
+        <input class="answer-input" id="a9b-ans" type="text" placeholder="f(6) = ___ m">
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">c) Bei x = 8 wird eine senkrechte Stütze errichtet. Berechne ihre Länge.</div>
+        <input class="answer-input" id="a9c-ans" type="text" placeholder="Länge = ___ m">
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">d) Eine zweite Rampe: g(x) = 0,02x² + 0,1x. Wo haben f und g gleiche Höhe? Löse f(x) = g(x).</div>
+        <textarea class="answer-textarea" id="a9d-work" placeholder="Rechnung …" rows="4"></textarea>
+        <input class="answer-input" id="a9d-ans" type="text" placeholder="x = ___" style="margin-top:6px;">
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">e) Die Rampe f endet bei 5 m Höhe. Stufen sind je 0,2 m hoch. Wie viele werden benötigt?</div>
+        <input class="answer-input" id="a9e-ans" type="text" placeholder="___ Stufen">
+      </div>
+
+      <div class="subpart">
+        <div class="subpart-label">f) Welche Aussagen über f(x) = 0,05x² sind richtig?</div>
+        <table class="kreuz-table">
+          <thead><tr><th style="text-align:left;">Aussage</th><th>richtig</th><th>falsch</th></tr></thead>
+          <tbody>
+            <tr id="a9-r1">
+              <td>Der Scheitelpunkt liegt im Ursprung.</td>
+              <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a9-r1','r')">✓</button></td>
+              <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a9-r1','f')">✓</button></td>
+            </tr>
+            <tr id="a9-r2">
+              <td>Die Parabel ist nach oben geöffnet.</td>
+              <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a9-r2','r')">✓</button></td>
+              <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a9-r2','f')">✓</button></td>
+            </tr>
+            <tr id="a9-r3">
+              <td>Verdoppelt man x, verdoppelt sich auch f(x).</td>
+              <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a9-r3','r')">✓</button></td>
+              <td><button class="kreuz-btn" onclick="toggleKreuz(this,'a9-r3','f')">✓</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-check" onclick="checkA9()">✓ Prüfen</button>
+        <button class="btn btn-solution" onclick="toggleSolution('a9-sol')">Lösung anzeigen</button>
+      </div>
+      <div class="feedback" id="a9-fb"></div>
+      <div class="solution-box" id="a9-sol">
+        <strong>Musterlösung</strong>
+        <div class="solution-steps">a) f(10) = 0,05 · 10² = 0,05 · 100 = 5 m  ✓
+
+b) f(6) = 0,05 · 36 = 1,8 m
+
+c) f(8) = 0,05 · 64 = 3,2 m  →  Stützlänge = 3,2 m
+
+d) f(x) = g(x)
+   0,05x² = 0,02x² + 0,1x
+   0,03x² − 0,1x = 0
+   x(0,03x − 0,1) = 0
+   → x = 0  oder  x = 0,1/0,03 ≈ 3,33
+
+   Schnittpunkte bei x = 0 und x ≈ 3,33
+
+e) Gesamthöhe = 5 m
+   Anzahl Stufen = 5 / 0,2 = 25 Stufen
+
+f) – Scheitelpunkt im Ursprung: RICHTIG (f(x) = 0,05x², kein Versatz)
+   – Nach oben geöffnet: RICHTIG (a = 0,05 > 0)
+   – Verdoppeln: FALSCH (f(2x) = 0,05·4x² = 4·f(x), vervierfacht sich)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVALUATE BUTTON -->
+  <div class="final-btn-row">
+    <button class="btn btn-evaluate btn-large" onclick="evaluateAll()">📊 Gesamtauswertung erstellen</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-card" id="results">
+    <div class="results-title">Deine Ergebnisse</div>
+    <div class="results-grid">
+      <div class="results-stat"><div class="results-stat-num" id="res-correct">–</div><div class="results-stat-label">Richtig beantwortet</div></div>
+      <div class="results-stat"><div class="results-stat-num" id="res-total">–</div><div class="results-stat-label">Aufgaben insgesamt</div></div>
+      <div class="results-stat"><div class="results-stat-num" id="res-pct">–</div><div class="results-stat-label">Prozent</div></div>
+    </div>
+    <div class="results-note" id="res-note"></div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ── STATE ──
+const state = {
+  a1: null, a2: null, a3: null, a4: null, a5: null, a6: null,
+  a7: null, a8: null, a9: null
+};
+const kreuzSelections = {};
+
+// ── UTILITIES ──
+function norm(s){ return s.trim().toLowerCase().replace(/\s+/g,'').replace(',','.'); }
+function numMatch(input, expected, tolerance=0.02){
+  const v = parseFloat(norm(input).replace(/[^0-9.\-]/g,''));
+  return Math.abs(v - expected) <= Math.abs(expected) * tolerance + 0.01;
+}
+function showFeedback(id, type, html){
+  const el = document.getElementById(id);
+  el.className = 'feedback ' + type + ' show';
+  el.innerHTML = html;
+}
+function toggleSolution(id){
+  const el = document.getElementById(id);
+  el.classList.toggle('show');
+  el.previousElementSibling && el.previousElementSibling.scrollIntoView && setTimeout(()=>el.scrollIntoView({behavior:'smooth', block:'nearest'}),50);
+}
+function resetField(inputId, fbId, solId){
+  const inp = document.getElementById(inputId);
+  if(inp){ inp.value = ''; inp.className = 'answer-input'; }
+  document.getElementById(fbId).className = 'feedback';
+  if(solId){ const s = document.getElementById(solId); if(s) s.classList.remove('show'); }
+}
+function resetFields(ids, fbId, solId){
+  ids.forEach(id=>{ const el=document.getElementById(id); if(el){el.value=''; el.className='answer-input';} });
+  document.getElementById(fbId).className = 'feedback';
+  if(solId){ const s=document.getElementById(solId); if(s) s.classList.remove('show'); }
+}
+
+// ── KREUZ TABLE ──
+function toggleKreuz(btn, rowId, val){
+  const row = document.getElementById(rowId);
+  row.querySelectorAll('.kreuz-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  if(!kreuzSelections[rowId]) kreuzSelections[rowId] = {};
+  kreuzSelections[rowId].val = val;
+  updateProgress();
+}
+
+// ── PROGRESS ──
+function updateProgress(){
+  const tasks = ['a1','a2','a3','a4','a5','a6','a7','a8','a9'];
+  let done = 0;
+  tasks.forEach(t => { if(state[t] !== null) done++; });
+  const pct = Math.round(done / tasks.length * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  let correct = tasks.filter(t=>state[t]===true).length;
+  document.getElementById('live-score').textContent = state.a1!==null ? correct+'/'+tasks.filter(t=>state[t]!==null).length : '–';
+}
+
+// ── CHECK FUNCTIONS ──
+function checkA1(){
+  const ans = norm(document.getElementById('a1-ans').value);
+  const correct = [
+    '-2/5<-0,35<10⁻¹<3/8<2⁻¹',
+    '-2/5<-0.35<10^-1<3/8<2^-1',
+    '-0.4<-0.35<0.1<0.375<0.5'
+  ];
+  const keywords = ['-0,4','-0.4','-2/5'].some(k=>ans.includes(norm(k))) &&
+    ['-0,35','-0.35'].some(k=>ans.includes(norm(k))) &&
+    ['0,1','0.1','10'].some(k=>ans.includes(k)) &&
+    ans.indexOf(norm('-0,4')) < ans.indexOf(norm('-0,35'));
+  const ok = keywords;
+  state.a1 = ok;
+  if(ok){
+    showFeedback('a1-fb','correct','✓ Richtig! Die Reihenfolge ist: −2/5 &lt; −0,35 &lt; 10⁻¹ &lt; 3/8 &lt; 2⁻¹');
+  } else {
+    showFeedback('a1-fb','wrong','✗ Nicht ganz richtig. Tipp: Rechne alle Zahlen in Dezimalbrüche um: 2⁻¹=0,5 | 3/8=0,375 | −2/5=−0,4 | 10⁻¹=0,1');
+  }
+  updateProgress();
+}
+
+function checkA2(){
+  // Row answers: r1→falsch, r2→richtig, r3→richtig
+  const r1 = kreuzSelections['a2-r1']?.val;
+  const r2 = kreuzSelections['a2-r2']?.val;
+  const r3 = kreuzSelections['a2-r3']?.val;
+  let correct = 0;
+  if(r1==='f') correct++;
+  if(r2==='r') correct++;
+  if(r3==='r') correct++;
+  // Visual feedback on rows
+  ['a2-r1','a2-r2','a2-r3'].forEach(rowId=>{
+    const row = document.getElementById(rowId);
+    const sel = kreuzSelections[rowId]?.val;
+    const correctAns = {a2r1:'f','a2-r1':'f','a2-r2':'r','a2-r3':'r'};
+    const ca = correctAns[rowId];
+    row.querySelectorAll('.kreuz-btn').forEach(btn=>{
+      btn.classList.remove('correct','wrong');
+    });
+    if(sel){
+      const btns = row.querySelectorAll('.kreuz-btn');
+      const selIdx = sel === 'r' ? 0 : (sel === 'f' ? 1 : -1);
+      if(selIdx >= 0 && btns[selIdx]){
+        btns[selIdx].classList.add(sel===ca ? 'correct' : 'wrong');
+      }
+    }
+  });
+  state.a2 = correct === 3;
+  if(correct===3) showFeedback('a2-fb','correct','✓ Alle drei Aussagen richtig bewertet!');
+  else if(correct>=2) showFeedback('a2-fb','partial',`⚠ ${correct}/3 richtig. Hinweis: 3²+4²=25≠49=7² (falsch); 2³=8=2·4=2·2² (richtig); √81=9 (richtig)`);
+  else showFeedback('a2-fb','wrong','✗ Noch nicht richtig. Berechne jeden Term genau.');
+  updateProgress();
+}
+
+function checkA3(){
+  const xVal = document.getElementById('a3-x').value;
+  const yVal = document.getElementById('a3-y').value;
+  const xOk = numMatch(xVal, 3);
+  const yOk = numMatch(yVal, 3.5);
+  const xi = document.getElementById('a3-x');
+  const yi = document.getElementById('a3-y');
+  xi.className = 'answer-input ' + (xOk ? 'correct' : 'wrong');
+  yi.className = 'answer-input ' + (yOk ? 'correct' : 'wrong');
+  state.a3 = xOk && yOk;
+  if(xOk && yOk) showFeedback('a3-fb','correct','✓ Richtig! x = 3 und y = 3,5');
+  else if(xOk || yOk) showFeedback('a3-fb','partial','⚠ Teilweise richtig. Addiere beide Gleichungen: 8x = 24 → x = 3, dann y berechnen.');
+  else showFeedback('a3-fb','wrong','✗ Noch nicht richtig. Addiere beide Gleichungen: (3x+2y)+(5x−2y) = 16+8 → 8x = 24');
+  updateProgress();
+}
+
+function checkA4(){
+  const x = document.getElementById('a4b-x').value;
+  const y = document.getElementById('a4b-y').value;
+  const xOk = numMatch(x, 2);
+  const yOk = numMatch(y, 0);
+  document.getElementById('a4b-x').className = 'answer-input ' + (xOk?'correct':'wrong');
+  document.getElementById('a4b-y').className = 'answer-input ' + (yOk?'correct':'wrong');
+  state.a4 = xOk && yOk;
+  if(xOk && yOk) showFeedback('a4-fb','correct','✓ Richtig! Schnittpunkt S(2 | 0)');
+  else showFeedback('a4-fb','wrong','✗ Setze f(x) = g(x): −2x+4 = x−2 → −3x = −6 → x = 2, y = 0');
+  updateProgress();
+}
+
+function checkA5(){
+  const b1 = norm(document.getElementById('a5-blank1').value);
+  const b2 = norm(document.getElementById('a5-blank2').value);
+  const b1ok = b1.includes('4y') || b1 === '4y';
+  const b2ok = b2.includes('24xy') || b2.replace(/\s/g,'') === '24xy';
+  state.a5 = b1ok && b2ok;
+  if(b1ok && b2ok) showFeedback('a5-fb','correct','✓ Richtig! (3x + 4y)² = 9x² + 24xy + 16y²');
+  else if(b1ok || b2ok) showFeedback('a5-fb','partial','⚠ Fast richtig. Lücke 1: 4y (da (4y)²=16y²), Lücke 2: 2·3x·4y = 24xy');
+  else showFeedback('a5-fb','wrong','✗ Tipp: (a+b)² = a²+2ab+b². Hier a=3x, bestimme b aus b²=16y².');
+  updateProgress();
+}
+
+function checkA6(){
+  const a = document.getElementById('a6a-ans').value;
+  const aOk = numMatch(a, 2827, 0.01);
+  document.getElementById('a6a-ans').className = 'answer-input ' + (aOk?'correct':'wrong');
+  state.a6 = aOk;
+  if(aOk) showFeedback('a6-fb','correct','✓ Richtig! V = π · 6² · 25 = 900π ≈ 2 827 cm³. Und Luisa hat recht: Radius verdoppeln → V wird 4-fach.');
+  else showFeedback('a6-fb','wrong','✗ Formel: V = π·r²·h. Mit r = 6 cm und h = 25 cm ergibt sich V = π·36·25 ≈ 2 827 cm³');
+  updateProgress();
+}
+
+function checkA7(){
+  const a = document.getElementById('a7a-ans').value;
+  const c = document.getElementById('a7c-ans').value;
+  const aOk = numMatch(a, 10.99, 0.02);
+  const cOk = numMatch(c, 4565, 0.02);
+  document.getElementById('a7a-ans').className = 'answer-input ' + (aOk?'correct':'wrong');
+  document.getElementById('a7c-ans').className = 'answer-input ' + (cOk?'correct':'wrong');
+  state.a7 = aOk && cOk;
+  if(aOk && cOk) showFeedback('a7-fb','correct','✓ a) ≈ 10,99 m und c) ≈ 4 565 kWh sind korrekt!');
+  else {
+    let msg = '✗ ';
+    if(!aOk) msg += 'a) Dachschräge: Hyp = 9/cos(35°) ≈ 10,99 m. ';
+    if(!cOk) msg += 'c) f(10) = 4800·0,995¹⁰ ≈ 4 565 kWh. ';
+    showFeedback('a7-fb','wrong',msg);
+  }
+  updateProgress();
+}
+
+function checkA8(){
+  const a = document.getElementById('a8a-ans').value;
+  const b = document.getElementById('a8b-ans').value;
+  const lagen = document.getElementById('a8c-lagen').value;
+  const kugeln = document.getElementById('a8c-kugeln').value;
+  const f = document.getElementById('a8f-ans').value;
+
+  const aOk = numMatch(a, 9425, 0.02);
+  const bOk = numMatch(b, 33.51, 0.03);
+  const lagenOk = numMatch(lagen, 7, 0);
+  const kugelnOk = numMatch(kugeln, 175, 0);
+  const fOk = numMatch(f, 0.2053, 0.005) || norm(f).includes('0.205') || norm(f).includes('0,205') || norm(f).includes('7140');
+
+  const r1 = kreuzSelections['a8-r1']?.val;
+  const r2 = kreuzSelections['a8-r2']?.val;
+  const r3 = kreuzSelections['a8-r3']?.val;
+  const kreuzOk = r1==='f' && r2==='r' && r3==='r';
+
+  // colour inputs
+  document.getElementById('a8a-ans').className = 'answer-input ' + (aOk?'correct':'wrong');
+  document.getElementById('a8b-ans').className = 'answer-input ' + (bOk?'correct':'wrong');
+  document.getElementById('a8c-lagen').className = 'answer-input ' + (lagenOk?'correct':'wrong');
+  document.getElementById('a8c-kugeln').className = 'answer-input ' + (kugelnOk?'correct':'wrong');
+  document.getElementById('a8f-ans').className = 'answer-input ' + (fOk?'correct':'wrong');
+
+  // kreuz visual feedback
+  const kreuzCorrects = {'a8-r1':'f','a8-r2':'r','a8-r3':'r'};
+  ['a8-r1','a8-r2','a8-r3'].forEach(rowId => {
+    const row = document.getElementById(rowId);
+    if(!row) return;
+    const sel = kreuzSelections[rowId]?.val;
+    const ca = kreuzCorrects[rowId];
+    row.querySelectorAll('.kreuz-btn').forEach(btn => btn.classList.remove('correct','wrong'));
+    if(sel){
+      const btns = row.querySelectorAll('.kreuz-btn');
+      const idx = sel==='r' ? 0 : 1;
+      if(btns[idx]) btns[idx].classList.add(sel===ca ? 'correct' : 'wrong');
+    }
+  });
+
+  const correctCount = [aOk, bOk, lagenOk, kugelnOk, fOk, kreuzOk].filter(Boolean).length;
+  state.a8 = aOk && bOk && kugelnOk && fOk;
+
+  const tips = [];
+  if(!aOk) tips.push('a) V = π·10²·30 ≈ 9 425 cm³');
+  if(!bOk) tips.push('b) V_K = (4/3)·π·2³ ≈ 33,51 cm³');
+  if(!lagenOk) tips.push('c) Lagen: 30÷4 = 7');
+  if(!kugelnOk) tips.push('c) Kugeln: 7×25 = 175');
+  if(!fOk) tips.push('f) P = 85/187 · 84/186 ≈ 0,2053');
+  if(!kreuzOk) tips.push('g) Aussage 1 falsch (abhängige Ereignisse); Aussagen 2 & 3 richtig');
+
+  if(correctCount === 6) {
+    showFeedback('a8-fb','correct','✓ Hervorragend! Alle Teile korrekt gelöst.');
+  } else if(correctCount >= 4) {
+    showFeedback('a8-fb','partial',`⚠ ${correctCount}/6 Teile richtig. Hinweise: ${tips.join(' | ')}`);
+  } else {
+    showFeedback('a8-fb','wrong',`✗ ${correctCount}/6 richtig. Tipps: ${tips.join(' | ')}`);
+  }
+  updateProgress();
+}
+
+function checkA9(){
+  const b = document.getElementById('a9b-ans').value;
+  const c = document.getElementById('a9c-ans').value;
+  const d = document.getElementById('a9d-ans').value;
+  const e = document.getElementById('a9e-ans').value;
+  const bOk = numMatch(b, 1.8);
+  const cOk = numMatch(c, 3.2);
+  const dOk = norm(d).includes('3,33') || norm(d).includes('3.33') || norm(d).includes('10/3') || numMatch(d, 3.33, 0.05);
+  const eOk = numMatch(e, 25);
+  const r1 = kreuzSelections['a9-r1']?.val;
+  const r2 = kreuzSelections['a9-r2']?.val;
+  const r3 = kreuzSelections['a9-r3']?.val;
+  const kreuzOk = r1==='r' && r2==='r' && r3==='f';
+  state.a9 = bOk && cOk && eOk;
+  let correct = [bOk,cOk,dOk,eOk,kreuzOk].filter(Boolean).length;
+  if(correct===5) showFeedback('a9-fb','correct','✓ Ausgezeichnet! Alle Teile korrekt gelöst.');
+  else {
+    let tips = [];
+    if(!bOk) tips.push('b) f(6)=0,05·36=1,8 m');
+    if(!cOk) tips.push('c) f(8)=0,05·64=3,2 m');
+    if(!dOk) tips.push('d) 0,03x²−0,1x=0 → x=0 oder x≈3,33');
+    if(!eOk) tips.push('e) 5/0,2=25 Stufen');
+    if(!kreuzOk) tips.push('f) Scheitelpunkt im Ursprung: ja; nach oben: ja; Verdoppeln: nein (vervierfacht)');
+    showFeedback('a9-fb','partial',`⚠ ${correct}/5 richtig. Hinweise: ${tips.join(' | ')}`);
+  }
+  updateProgress();
+}
+
+// ── EVALUATE ALL ──
+function evaluateAll(){
+  ['checkA1','checkA2','checkA3','checkA4','checkA5','checkA6','checkA7','checkA8','checkA9'].forEach((fn,i)=>{
+    window[fn] && window[fn]();
+  });
+  const tasks = ['a1','a2','a3','a4','a5','a6','a7','a8','a9'];
+  const correct = tasks.filter(t=>state[t]===true).length;
+  const total = tasks.length;
+  const pct = Math.round(correct/total*100);
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-total').textContent = total;
+  document.getElementById('res-pct').textContent = pct + '%';
+  const notes = [
+    [90,'Hervorragend! Du bist bestens auf die MSA-Prüfung vorbereitet.'],
+    [70,'Gut gemacht! Noch ein paar Themen wiederholen und du bist bereit.'],
+    [50,'Solide Grundlage. Übe besonders die Aufgaben mit Fehlermeldung.'],
+    [0,'Noch etwas Übung nötig. Schau dir die Musterlösungen genau an.']
+  ];
+  const note = notes.find(([min])=>pct>=min);
+  document.getElementById('res-note').textContent = note ? note[1] : '';
+  const card = document.getElementById('results');
+  card.classList.add('show');
+  setTimeout(()=>card.scrollIntoView({behavior:'smooth', block:'start'}),100);
+}
+
+// Scroll top on load
+window.scrollTo(0,0);
+</script>
+</body>
+</html>
